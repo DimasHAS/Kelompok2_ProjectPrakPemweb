@@ -56,6 +56,27 @@ function listAlert($status)
     case "gagal":
       alert("danger", "Error: Terjadi Kesalahan");
       break;
+    case "akses_ditolak":
+      alert("danger", "Error: Anda tidak memiliki izin untuk melakukan aksi ini");
+      break;
+    case "sudah_terjual":
+      alert("warning", "Musang ini sudah terjual dan tidak dapat ditambahkan ke keranjang");
+      break;
+    case "sudah_ada":
+      alert("info", "Musang ini sudah ada di keranjang Anda");
+      break;
+    case "keranjang_ditambah":
+      alert("success", "Musang berhasil ditambahkan ke keranjang!");
+      break;
+    case "keranjang_dihapus":
+      alert("success", "Item berhasil dihapus dari keranjang");
+      break;
+    case "checkout_berhasil":
+      alert("success", "Pembayaran berhasil! Pesanan Anda telah dikonfirmasi.");
+      break;
+    case "keranjang_kosong":
+      alert("warning", "Keranjang Anda kosong. Tambahkan musang terlebih dahulu.");
+      break;
     default:
       break;
   }
@@ -63,26 +84,32 @@ function listAlert($status)
 ?>
 
 <?php
+// $data  = row musang (harus sudah include id_user kolom)
+// $jumlah_keranjang tidak dipakai di sini, dihitung di navbar
 function cardMenu($data)
 {
+  $bolehEdit = bolehEdit((int)$data['id_user']);
 ?>
   <div class="card h-100 shadow-sm" style="width: 300px;">
     <img src="<?= htmlspecialchars($data['gambar_url']) ?>" class="card-img-top object-fit-cover" style="height: 200px;" alt="<?= htmlspecialchars($data['nama_musang']) ?>">
     <div class="card-body d-flex flex-column">
       <h5 class="card-title"><?= htmlspecialchars($data['nama_musang']) ?></h5>
       <p class="card-text m-0 text-muted"><?= htmlspecialchars($data['jenis_musang']) ?></p>
-      <p class="card-text m-0 mb-3">
-        Rp <?= number_format($data['harga'], 0, ',', '.') ?> - 
+      <p class="card-text m-0">
+        Rp <?= number_format($data['harga'], 0, ',', '.') ?> -
         <span class="fw-bold <?= ($data['status'] == 'Tersedia') ? 'text-success' : 'text-danger' ?>">
           <?= htmlspecialchars($data['status']) ?>
         </span>
       </p>
+      <p class="card-text text-muted small mb-3">Penjual: <?= htmlspecialchars($data['username'] ?? '-') ?></p>
 
       <div class="mt-auto">
-        <div class="d-flex gap-2 mb-2">
-          <a href="update.php?id=<?= $data['id_musang'] ?>" class="btn btn-warning btn-sm w-100">Edit</a>
-          <a href="logic/delete.logic.php?id=<?= $data['id_musang'] ?>" class="btn btn-danger btn-sm w-100" onclick="return confirm('Yakin ingin menghapus data <?= htmlspecialchars($data['nama_musang']) ?>?')">Hapus</a>
-        </div>
+        <?php if ($bolehEdit) : ?>
+          <div class="d-flex gap-2 mb-2">
+            <a href="update.php?id=<?= $data['id_musang'] ?>" class="btn btn-warning btn-sm w-100">Edit</a>
+            <a href="logic/delete.logic.php?id=<?= $data['id_musang'] ?>" class="btn btn-danger btn-sm w-100" onclick="return confirm('Yakin ingin menghapus data <?= htmlspecialchars($data['nama_musang'], ENT_QUOTES) ?>?')">Hapus</a>
+          </div>
+        <?php endif; ?>
         <a href="detail.php?id=<?= $data['id_musang'] ?>" class="btn btn-primary w-100">Detail</a>
       </div>
     </div>
@@ -92,19 +119,59 @@ function cardMenu($data)
 
 function navbar()
 {
+  // Hitung jumlah item di keranjang user yang sedang login
+  $jumlah_keranjang = 0;
+  if (isset($_SESSION['id_user'])) {
+    global $koneksi;
+    if ($koneksi) {
+      $uid = (int)$_SESSION['id_user'];
+      $res = mysqli_query($koneksi, "SELECT COUNT(*) AS jml FROM keranjang WHERE id_user = $uid");
+      if ($res) {
+        $row = mysqli_fetch_assoc($res);
+        $jumlah_keranjang = (int)$row['jml'];
+      }
+    }
+  }
 ?>
   <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
     <div class="container">
-      <a class="navbar-brand fw-bold" href="index.php">🐾 CivetStore Management</a>
+      <a class="navbar-brand fw-bold" href="index.php">🐾 CivetStore</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="navbarSupportedContent">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" href="index.php">Semua Jualan</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="jualanku.php">Jualan Saya</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="pesanan.php">Pesanan Saya</a>
+          </li>
         </ul>
-        <form action="logic/auth.logic.php" method="post" class="d-flex">
-          <button class="btn btn-danger" type="submit" name="logout">Logout</button>
-        </form>
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-muted small">
+            <?= htmlspecialchars($_SESSION['username'] ?? '') ?>
+            <?php if (isAdmin()) : ?>
+              <span class="badge bg-danger ms-1">Admin</span>
+            <?php else : ?>
+              <span class="badge bg-secondary ms-1">User</span>
+            <?php endif; ?>
+          </span>
+          <a href="keranjang.php" class="btn btn-outline-success position-relative">
+            🛒 Keranjang
+            <?php if ($jumlah_keranjang > 0) : ?>
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                <?= $jumlah_keranjang ?>
+              </span>
+            <?php endif; ?>
+          </a>
+          <form action="logic/auth.logic.php" method="post" class="d-flex">
+            <button class="btn btn-danger" type="submit" name="logout">Logout</button>
+          </form>
+        </div>
       </div>
     </div>
   </nav>

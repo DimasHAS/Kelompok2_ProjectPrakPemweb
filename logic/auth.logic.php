@@ -21,9 +21,9 @@ if (isset($_POST['register'])) {
         exit;
     }
 
-    // Hash password dan simpan ke database
+    // Hash password dan simpan ke database (role default: user)
     $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-    $sql = "INSERT INTO users (username, password) VALUES ('$username', '$hashed_password')";
+    $sql = "INSERT INTO users (username, password, role) VALUES ('$username', '$hashed_password', 'user')";
 
     if (mysqli_query($koneksi, $sql)) {
         header("Location: ../login.php?status=berhasil");
@@ -47,6 +47,7 @@ if (isset($_POST['login'])) {
             $_SESSION['login']    = true;
             $_SESSION['id_user']  = $row['id_user'];
             $_SESSION['username'] = $row['username'];
+            $_SESSION['role']     = $row['role'];
 
             header("Location: ../index.php");
             exit;

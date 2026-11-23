@@ -9,7 +9,7 @@ if (!isset($_GET['id'])) {
 }
 
 $id_musang = (int) $_GET['id'];
-$sql = "SELECT * FROM musang WHERE id_musang = $id_musang";
+$sql = "SELECT m.*, u.username FROM musang m JOIN users u ON m.id_user = u.id_user WHERE m.id_musang = $id_musang";
 $result = mysqli_query($koneksi, $sql);
 
 if (mysqli_num_rows($result) === 0) {
@@ -18,6 +18,12 @@ if (mysqli_num_rows($result) === 0) {
 }
 
 $data = mysqli_fetch_assoc($result);
+
+// Cek hak edit/hapus
+if (!bolehEdit((int)$data['id_user'])) {
+    header("Location: index.php?status=akses_ditolak");
+    exit;
+}
 ?>
 
 <!DOCTYPE html>
@@ -39,7 +45,7 @@ $data = mysqli_fetch_assoc($result);
     <div class="card p-4 shadow-sm">
       <form action="logic/update.logic.php" method="post">
         <input type="hidden" name="id_musang" value="<?= $data['id_musang'] ?>">
-        
+
         <div class="mb-3">
           <label for="nama" class="form-label fw-bold">Nama / Kode Musang</label>
           <input name="nama_musang" type="text" class="form-control" id="nama" value="<?= htmlspecialchars($data['nama_musang']) ?>" required>

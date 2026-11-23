@@ -4,10 +4,11 @@ require "config/koneksi.php";
 require "components/components.php";
 
 $search = trim($_GET['search'] ?? '');
+$status_msg = $_GET['status'] ?? '';
 
 if ($search !== '') {
   $searchTerm = '%' . $search . '%';
-  $stmt = mysqli_prepare($koneksi, "SELECT * FROM musang WHERE nama_musang LIKE ? OR jenis_musang LIKE ?");
+  $stmt = mysqli_prepare($koneksi, "SELECT m.*, u.username FROM musang m JOIN users u ON m.id_user = u.id_user WHERE m.nama_musang LIKE ? OR m.jenis_musang LIKE ?");
 
   if (!$stmt) {
     die("Pencarian katalog gagal: " . mysqli_error($koneksi));
@@ -26,7 +27,7 @@ if ($search !== '') {
     die("Gagal mengambil hasil pencarian: " . $error);
   }
 } else {
-  $result = mysqli_query($koneksi, "SELECT * FROM musang");
+  $result = mysqli_query($koneksi, "SELECT m.*, u.username FROM musang m JOIN users u ON m.id_user = u.id_user ORDER BY m.id_musang DESC");
   if (!$result) {
     die("Gagal mengambil katalog: " . mysqli_error($koneksi));
   }
@@ -37,19 +38,21 @@ if ($search !== '') {
 <html lang="en">
 
 <head>
-  <?= head("Manajemen Jual Beli Musang"); ?>
+  <?= head("Semua Jualan - CivetStore"); ?>
 </head>
 
 <body>
   <?php navbar(); ?>
 
   <main class="container my-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h2>Katalog & Manajemen Musang</h2>
-      <a href="tambah.php" class="btn btn-primary shadow-sm">+ Tambah Data Musang</a>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2>Semua Jualan Musang</h2>
+      <a href="tambah.php" class="btn btn-primary shadow-sm">+ Jual Musang</a>
     </div>
 
-    <form method="get" action="index.php" class="row g-2 mb-4" role="search">
+    <?php listAlert($status_msg); ?>
+
+    <form method="get" action="index.php" class="row g-2 mb-4 mt-2" role="search">
       <div class="col">
         <label for="search" class="visually-hidden">Cari nama atau jenis musang</label>
         <input
@@ -78,7 +81,7 @@ if ($search !== '') {
           <?php if ($search !== '') : ?>
             Tidak ada katalog yang cocok dengan pencarian "<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>".
           <?php else : ?>
-            Belum ada data musang yang tersedia. Silahkan tambah data terlebih dahulu.
+            Belum ada data musang yang tersedia.
           <?php endif; ?>
         </div>
       <?php endif; ?>
