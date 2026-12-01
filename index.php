@@ -44,6 +44,10 @@ if ($search !== '') {
 <body>
   <?php navbar(); ?>
 
+  <div class="index-banner">
+    <img src="images/banner.png" class="img-fluid w-100 rounded" alt="Jual beli musang di CivetStore">
+  </div>
+
   <main class="container my-5">
     <div class="d-flex justify-content-between align-items-center mb-3">
       <h2>Semua Jualan Musang</h2>

@@ -2,6 +2,119 @@ html, body {
     height: 100%;
 }
 
+body {
+  margin: 0;
+}
+
+.navbar-civet {
+  --bs-navbar-color: #3d2c1e;
+  --bs-navbar-hover-color: #ffffff;
+  --bs-navbar-brand-color: #3d2c1e;
+  --bs-navbar-brand-hover-color: #21170f;
+  background-color: #f5a623;
+
+}
+
+.navbar-civet .navbar-user {
+  color: #3d2c1e;
+}
+
+.index-banner {
+  width: calc(100% - 2rem);
+  max-width: 1300px;
+  margin: 1.5rem auto 0;
+}
+
+.login-page {
+  display: flex;
+  min-height: 100vh;
+}
+
+.login-panel {
+  flex: 0 0 60%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 3rem;
+  background-color: #fff;
+}
+
+.login-content {
+  width: 100%;
+  max-width: 460px;
+}
+
+.login-brand {
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.login-card {
+  background-color: #fff;
+}
+
+.btn-login {
+  color: #fff;
+  background-color: #f5a623;
+  border-color: #f5a623;
+}
+
+.btn-login:hover,
+.btn-login:focus {
+  color: #fff;
+  background-color: #df9214;
+  border-color: #df9214;
+}
+
+.btn-register {
+  color: #df9214;
+  border-color: #f5a623;
+}
+
+.btn-register:hover,
+.btn-register:focus {
+  color: #fff;
+  background-color: #f5a623;
+  border-color: #f5a623;
+}
+
+.login-visual {
+  flex: 0 0 40%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  background-color: #FFE8C5;
+}
+
+.login-visual img {
+  display: block;
+  width: 60%;
+  max-height: 80vh;
+  object-fit: contain;
+}
+
+@media (max-width: 767.98px) {
+  .login-page {
+    flex-direction: column;
+  }
+
+  .login-panel {
+    flex-basis: auto;
+    min-height: 70vh;
+    padding: 2rem 1rem;
+  }
+
+  .login-visual {
+    flex-basis: auto;
+    min-height: 30vh;
+  }
+
+  .login-visual img {
+    max-height: 35vh;
+  }
+}
+
 max-h-screen {
   max-height: 100vh;
 }

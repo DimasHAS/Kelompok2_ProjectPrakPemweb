@@ -133,7 +133,7 @@ function navbar()
     }
   }
 ?>
-  <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
+  <nav class="navbar navbar-expand-lg navbar-civet shadow-sm sticky-top">
     <div class="container">
       <a class="navbar-brand fw-bold" href="index.php">🐾 CivetStore</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -152,7 +152,7 @@ function navbar()
           </li>
         </ul>
         <div class="d-flex align-items-center gap-3">
-          <span class="text-muted small">
+          <span class="navbar-user small">
             <?= htmlspecialchars($_SESSION['username'] ?? '') ?>
             <?php if (isAdmin()) : ?>
               <span class="badge bg-danger ms-1">Admin</span>
@@ -160,7 +160,7 @@ function navbar()
               <span class="badge bg-secondary ms-1">User</span>
             <?php endif; ?>
           </span>
-          <a href="keranjang.php" class="btn btn-outline-success position-relative">
+          <a href="keranjang.php" class="btn btn-outline-light position-relative">
             🛒 Keranjang
             <?php if ($jumlah_keranjang > 0) : ?>
               <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
